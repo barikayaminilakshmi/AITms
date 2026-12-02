@@ -11,7 +11,7 @@ class User(AbstractUser):
 
         ("TEAM_LEAD", "Team Lead"),
 
-        ("SUPPORT_AGENT", "Support Agent"),
+        ("AGENT", "Agent"),
 
         ("CUSTOMER", "Customer"),
 

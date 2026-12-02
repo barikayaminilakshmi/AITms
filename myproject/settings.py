@@ -11,9 +11,12 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
-
+import os
+from datetime import timedelta
+from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -38,11 +41,17 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     'rest_framework',
+    "rest_framework_simplejwt.token_blacklist",
     'corsheaders',
     'api',
     'apps.common',
     'apps.authentication',
     'apps.users',
+    "apps.complaint",
+    'apps.adminpanel',
+    'apps.notification',
+    'apps.faq',
+    'apps.ai_assistant',
 ]
 
 MIDDLEWARE = [
@@ -88,7 +97,7 @@ DATABASES = {
         'PORT': '3306',          
     }
 }
-
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
@@ -125,13 +134,40 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# Django REST Framework Configuration
+
 REST_FRAMEWORK = {
 
-    'DEFAULT_PERMISSION_CLASSES': [
+    "DEFAULT_AUTHENTICATION_CLASSES": (
 
-        'rest_framework.permissions.AllowAny',
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
 
-    ]
+    ),
+
+    "DEFAULT_PERMISSION_CLASSES": (
+
+        "rest_framework.permissions.IsAuthenticated",
+
+    ),
 
 }
+
+
+# JWT Configuration
+
+# from datetime import timedelta
+
+
+SIMPLE_JWT = {
+
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+
+    "ROTATE_REFRESH_TOKENS": True,
+
+    "BLACKLIST_AFTER_ROTATION": True,
+
+}
+
 AUTH_USER_MODEL ="users.User"
