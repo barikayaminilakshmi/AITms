@@ -82,42 +82,42 @@ class MarkNotificationReadAPIView(APIView):
             status=status.HTTP_200_OK
         )
 
-class NotificationReadAPIView(APIView):
-    permission_classes = [
-        IsAuthenticated
-    ]
-    def patch(self, request, notification_id):
+# class NotificationReadAPIView(APIView):
+#     permission_classes = [
+#         IsAuthenticated
+#     ]
+#     def patch(self, request, notification_id):
 
-        try:
+#         try:
 
-            notification = Notification.objects.get(
-                id=notification_id,
-                receiver=request.user
-            )
-
-
-        except Notification.DoesNotExist:
-
-            return Response(
-                {
-                    "message": "Notification not found"
-                },
-                status=status.HTTP_404_NOT_FOUND
-            )
+#             notification = Notification.objects.get(
+#                 id=notification_id,
+#                 receiver=request.user
+#             )
 
 
-        notification.is_read = True
-        notification.save()
+#         except Notification.DoesNotExist:
+
+#             return Response(
+#                 {
+#                     "message": "Notification not found"
+#                 },
+#                 status=status.HTTP_404_NOT_FOUND
+#             )
 
 
-        return Response(
-            {
-                "message": "Notification marked as read"
-            },
-            status=status.HTTP_200_OK
-        )
+#         notification.is_read = True
+#         notification.save()
 
-  # Unread Notification Count
+
+#         return Response(
+#             {
+#                 "message": "Notification marked as read"
+#             },
+#             status=status.HTTP_200_OK
+#         )
+
+#   # Unread Notification Count
 
 class UnreadNotificationCountAPIView(APIView):
 

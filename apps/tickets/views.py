@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-
+from apps.notification.models import Notification
 from .ticket_history import create_ticket_history
 
 from .models import (
@@ -110,7 +110,10 @@ class TicketListCreateAPIView(ListCreateAPIView):
             action="Ticket Created"
         )
 
-
+        Notification.objects.create(
+           receiver=request.user,
+           message=f"Your ticket {ticket.ticket_id} has been created successfully"
+        )
         return Response(
             {
                 "message": "Ticket created successfully",
@@ -194,7 +197,13 @@ class AssignTicketAPIView(APIView):
         assigned_agent = request.data.get(
             "assigned_to"
         )
-
+        if not assigned_agent:
+            return Response(
+        {
+            "error": "Agent id is required"
+        },
+        status=status.HTTP_400_BAD_REQUEST
+        )
 
         ticket.assigned_to_id = assigned_agent
 
@@ -208,7 +217,10 @@ class AssignTicketAPIView(APIView):
             action=f"Ticket assigned to {ticket.assigned_to.username}"
         )
 
-
+        Notification.objects.create(
+           receiver=ticket.assigned_to,
+           message=f"Ticket {ticket.ticket_id} has been assigned to you"
+        )
 
         return Response(
             {
@@ -294,7 +306,10 @@ class UpdateTicketStatusAPIView(APIView):
             new_status=new_status
         )
 
-
+        Notification.objects.create(
+           receiver=ticket.customer,
+           message=f"Your ticket {ticket.ticket_id} status changed to {ticket.status}"
+        )
 
         return Response(
             {
