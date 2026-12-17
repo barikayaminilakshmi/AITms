@@ -28,8 +28,6 @@ class ComplaintSerializer(serializers.ModelSerializer):
             "assigned_agent",
             "created_at"
         ]
-    def __str__(self):
-     return self.ticket_id
 
 
 class ComplaintStatusSerializer(serializers.ModelSerializer):

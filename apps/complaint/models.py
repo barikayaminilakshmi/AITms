@@ -66,10 +66,16 @@ class Complaint(models.Model):
     def save(self, *args, **kwargs):
 
         if not self.ticket_id:
-            last_id = Complaint.objects.count() + 1
-            self.ticket_id = f"TKT{last_id:04d}"
 
-        super().save(*args, **kwargs)
+            last_complaint = Complaint.objects.order_by("-id").first()
+
+        if last_complaint:
+            last_number = int(last_complaint.ticket_id.replace("TKT", ""))
+            next_number = last_number + 1
+        else:
+            next_number = 1
+
+        self.ticket_id = f"TKT{next_number:04d}"
 
 
     def __str__(self):
