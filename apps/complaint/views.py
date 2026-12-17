@@ -257,6 +257,7 @@ class UpdateComplaintStatusAPIView(APIView):
                 },
                 status=status.HTTP_200_OK
             )
+        
 
 
         return Response(
