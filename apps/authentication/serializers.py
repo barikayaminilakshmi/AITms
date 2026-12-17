@@ -38,7 +38,12 @@ class ProfileSerializer(serializers.ModelSerializer):
             "profile_image",
         ]
 
-        read_only_fields = fields
+        read_only_fields = [
+            "id",
+            "email",
+            "role",
+            "is_verified",
+        ]
 
 
 

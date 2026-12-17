@@ -96,6 +96,35 @@ class ProfileAPIView(APIView):
         )
 
 
+
+    def patch(self, request):
+
+        user = request.user
+
+
+        serializer = ProfileSerializer(
+            user,
+            data=request.data,
+            partial=True
+        )
+
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+
+        serializer.save()
+
+
+        return Response(
+            {
+                "message": "Profile updated successfully",
+                "profile": serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+
 class LogoutAPIView(APIView):
     """
     Logout API - Blacklist refresh token
