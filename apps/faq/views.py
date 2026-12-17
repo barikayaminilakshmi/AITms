@@ -276,16 +276,9 @@ class CustomerFAQSearchAPIView(APIView):
 
 
         faqs = FAQ.objects.filter(
-            question__icontains=keyword
-        )
-
-
-        if not faqs.exists():
-
-            faqs = FAQ.objects.filter(
-                answer__icontains=keyword
-            )
-
+            Q(question__icontains=keyword) |
+            Q(answer__icontains=keyword)
+         )
 
         serializer = FAQSerializer(
             faqs,
