@@ -52,6 +52,8 @@ INSTALLED_APPS = [
     'apps.notification',
     'apps.faq',
     'apps.ai_assistant',
+    'apps.tickets',
+    "django_filters",
 ]
 
 MIDDLEWARE = [
@@ -150,6 +152,9 @@ REST_FRAMEWORK = {
 
     ),
 
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+    ],
 }
 
 
