@@ -402,4 +402,30 @@ class AdminUpdateComplaintStatusAPIView(APIView):
             },
             status=status.HTTP_200_OK
         )
-        
+
+
+class AdminDashboardAPIView(APIView):
+
+    permission_classes = [
+        IsAdmin
+    ]
+
+    def get(self, request):
+
+        data = {
+            "total_users": User.objects.count(),
+            "total_customers": User.objects.filter(role="CUSTOMER").count(),
+            "total_agents": User.objects.filter(role="AGENT").count(),
+            "total_admins": User.objects.filter(role="ADMIN").count(),
+
+            "total_complaints": Complaint.objects.count(),
+            "open_complaints": Complaint.objects.filter(status="OPEN").count(),
+            "accepted_complaints": Complaint.objects.filter(status="ACCEPTED").count(),
+            "in_progress_complaints": Complaint.objects.filter(status="IN_PROGRESS").count(),
+            "resolved_complaints": Complaint.objects.filter(status="RESOLVED").count(),
+        }
+
+        return Response(
+            data,
+            status=status.HTTP_200_OK
+        )

@@ -8,7 +8,8 @@ from .views import (
     AdminComplaintListAPIView,
     AdminComplaintDetailAPIView,
     AdminAssignComplaintAPIView,
-    AdminUpdateComplaintStatusAPIView
+    AdminUpdateComplaintStatusAPIView,
+    AdminDashboardAPIView
 )
 
 
@@ -53,4 +54,10 @@ urlpatterns = [
     "complaints/<str:ticket_id>/status/",
     AdminUpdateComplaintStatusAPIView.as_view()
 ),
+
+path(
+    "dashboard/",
+    AdminDashboardAPIView.as_view()
+),
+
 ]
