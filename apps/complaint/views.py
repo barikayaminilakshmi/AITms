@@ -1,6 +1,10 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.pagination import PageNumberPagination
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.generics import ListAPIView
+from rest_framework.filters import SearchFilter
 
 from apps.common.permissions import (
     IsCustomer,
@@ -133,28 +137,39 @@ class AcceptComplaintAPIView(APIView):
 # Agent View Open Complaints
 # ======================================================
 
-class AgentComplaintListAPIView(APIView):
+class AgentComplaintListAPIView(ListAPIView):
 
     permission_classes = [
         IsAgent
     ]
 
-    def get(self, request):
+    serializer_class = ComplaintSerializer
 
-        complaints = Complaint.objects.filter(
+
+    filter_backends = [
+        DjangoFilterBackend,
+        SearchFilter
+    ]
+
+
+    filterset_fields = [
+        "status",
+        "category",
+    ]
+
+
+    search_fields = [
+        "ticket_id",
+        "description",
+        "category",
+    ]
+
+
+    def get_queryset(self):
+
+        return Complaint.objects.filter(
             status="OPEN"
         )
-
-        serializer = ComplaintSerializer(
-            complaints,
-            many=True
-        )
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
-
 
 # ======================================================
 # Agent Update Complaint Status
@@ -284,16 +299,23 @@ class CustomerComplaintListAPIView(APIView):
         )
 
 
+        paginator = PageNumberPagination()
+
+        paginator.page_size = 10
+
+        paginated_complaints = paginator.paginate_queryset(
+          complaints,
+          request
+)
+
         serializer = ComplaintSerializer(
-            complaints,
+            paginated_complaints,
             many=True
-        )
+)
 
-
-        return Response(
-            serializer.data,
-            status=status.HTTP_200_OK
-        )
+        return paginator.get_paginated_response(
+          serializer.data
+)
 
 
 

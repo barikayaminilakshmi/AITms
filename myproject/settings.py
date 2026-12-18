@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'apps.ai_assistant',
     'apps.tickets',
     "django_filters",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -155,6 +156,16 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
     ],
+
+
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+
+    "DEFAULT_PAGINATION_CLASS":
+    "apps.common.pagination.StandardPagination",
+
+     "PAGE_SIZE": 10,
+
+
 }
 
 
@@ -176,3 +187,25 @@ SIMPLE_JWT = {
 }
 
 AUTH_USER_MODEL ="users.User"
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "AI Ticket Management System API",
+    "DESCRIPTION": "API documentation for AI-powered Ticket Management System",
+    "VERSION": "1.0.0",
+
+    "SECURITY": [
+        {
+            "BearerAuth": []
+        }
+    ],
+
+    "COMPONENTS": {
+        "securitySchemes": {
+            "BearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+            }
+        }
+    }
+}

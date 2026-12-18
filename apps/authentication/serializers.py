@@ -19,6 +19,14 @@ class LoginSerializer(serializers.Serializer):
         help_text="User password"
     )
 
+class GoogleLoginSerializer(serializers.Serializer):
+    """
+    Serializer for Google Login.
+    """
+
+    id_token = serializers.CharField(
+        required=True
+    )
 
 class ProfileSerializer(serializers.ModelSerializer):
     """
@@ -44,10 +52,6 @@ class ProfileSerializer(serializers.ModelSerializer):
             "role",
             "is_verified",
         ]
-
-
-
-        from rest_framework_simplejwt.tokens import RefreshToken
 
 
 class LogoutSerializer(serializers.Serializer):

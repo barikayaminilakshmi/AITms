@@ -1,6 +1,10 @@
 from django.urls import path
-
-from .views import LoginAPIView,ProfileAPIView,LogoutAPIView 
+from .views import (
+    LoginAPIView,
+    GoogleLoginAPIView,
+    ProfileAPIView,
+    LogoutAPIView
+)
 
 from rest_framework_simplejwt.views import (
     TokenRefreshView,
@@ -27,5 +31,11 @@ urlpatterns = [
     "logout/",
     LogoutAPIView.as_view(),
     name="logout"
-),
+    ),
+
+    path(
+    "google-login/",
+    GoogleLoginAPIView.as_view(),
+    name="google-login"
+    ),
 ]

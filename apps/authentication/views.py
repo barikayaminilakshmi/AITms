@@ -5,6 +5,21 @@ from rest_framework import status, permissions
 from .serializers import LoginSerializer,ProfileSerializer,LogoutSerializer
 from .services import AuthService
 
+from google.oauth2 import id_token
+from google.auth.transport import requests
+
+from django.conf import settings
+
+from apps.users.models import User
+
+from .serializers import (
+    LoginSerializer,
+    ProfileSerializer,
+    LogoutSerializer,
+    GoogleLoginSerializer
+)
+
+from .services import AuthService
 
 class LoginAPIView(APIView):
     """
@@ -69,7 +84,107 @@ class LoginAPIView(APIView):
         )
 
 
+class GoogleLoginAPIView(APIView):
+    """
+    Google Login API
+    """
 
+    permission_classes = [
+        permissions.AllowAny
+    ]
+
+
+    def post(self, request):
+
+        serializer = GoogleLoginSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+
+        google_token = serializer.validated_data["id_token"]
+
+
+        try:
+
+            google_user = id_token.verify_oauth2_token(
+                google_token,
+                requests.Request()
+            )
+
+
+        except Exception:
+
+            return Response(
+                {
+                    "message": "Invalid Google token"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+        email = google_user.get(
+            "email"
+        )
+
+        google_id = google_user.get(
+            "sub"
+        )
+
+
+        if not email:
+
+            return Response(
+                {
+                    "message": "Google account email not found"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                "username": email.split("@")[0],
+                "google_id": google_id,
+                "role": "CUSTOMER",
+                "is_verified": True
+            }
+        )
+
+
+        if not user.google_id:
+
+            user.google_id = google_id
+            user.is_verified = True
+            user.save()
+
+
+        tokens = AuthService.generate_tokens(
+            user
+        )
+
+
+        return Response(
+            {
+                "message": "Google login successful",
+
+                "access": tokens["access"],
+
+                "refresh": tokens["refresh"],
+
+                "user": {
+                    "id": user.id,
+                    "email": user.email,
+                    "role": user.role
+                }
+            },
+            status=status.HTTP_200_OK
+        )
+    
 class ProfileAPIView(APIView):
     """
     Logged-in user profile API

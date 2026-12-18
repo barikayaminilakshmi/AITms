@@ -62,21 +62,25 @@ class Complaint(models.Model):
         auto_now_add=True
     )
 
+def save(self, *args, **kwargs):
 
-    def save(self, *args, **kwargs):
+    if not self.ticket_id:
 
-        if not self.ticket_id:
-
-            last_complaint = Complaint.objects.order_by("-id").first()
+        last_complaint = Complaint.objects.order_by(
+            "-id"
+        ).first()
 
         if last_complaint:
-            last_number = int(last_complaint.ticket_id.replace("TKT", ""))
-            next_number = last_number + 1
+            last_number = int(
+                last_complaint.ticket_id.replace("TKT", "")
+            )
+            new_number = last_number + 1
         else:
-            next_number = 1
+            new_number = 1
 
-        self.ticket_id = f"TKT{next_number:04d}"
+        self.ticket_id = f"TKT{new_number:04d}"
 
+    super().save(*args, **kwargs)
 
     def __str__(self):
         return self.ticket_id
